@@ -1,0 +1,75 @@
+name: Rimberio verification
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: --health-cmd "mongosh --eval 'db.adminCommand({ping:1})'" --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017/rimberio_ci
+      JWT_SECRET: local-ci-only-not-a-production-secret
+      ADMIN_EMAIL: ci@example.invalid
+      AI_SHOP_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: |
+          npm install --global yarn@1.22.22
+          yarn install --frozen-lockfile
+      - name: Run AI unit tests
+        run: node --test backend/tests/ai.test.js
+      - name: Build storefront
+        run: yarn workspace frontend build
+      - name: Build admin
+        run: yarn workspace admin build
+      - name: Start services and smoke-test local endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ADMIN_PASSWORD_HASH="$(node -e "console.log(require('bcryptjs').hashSync('ci-only-test-password', 10))")"
+          (cd backend && node index.js) > backend-ci.log 2>&1 &
+          (cd frontend && yarn preview --host 127.0.0.1 --port 5173 --strictPort) > frontend-ci.log 2>&1 &
+          (cd admin && yarn preview --host 127.0.0.1 --port 5174 --strictPort) > admin-ci.log 2>&1 &
+          trap 'cat backend-ci.log frontend-ci.log admin-ci.log; kill $(jobs -p) 2>/dev/null || true' EXIT
+          for port in 4000 5173 5174; do
+            endpoint="/"
+            if [ "$port" = 4000 ]; then endpoint="/api/health"; fi
+            curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$port$endpoint" > /dev/null
+          done
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const base = 'http://127.0.0.1:4000';
+          async function request(path, body, token) {
+            const response = await fetch(base + path, {
+              method: body === undefined ? 'GET' : 'POST',
+              headers: {'Content-Type': 'application/json', ...(token ? {Authorization: 'Bearer ' + token} : {})},
+              ...(body === undefined ? {} : {body: JSON.stringify(body)})
+            });
+            return {status: response.status, body: await response.json()};
+          }
+          (async () => {
+            assert.equal((await request('/api/health')).body.success, true);
+            const products = await request('/api/products/list');
+            assert.equal(products.body.success, true);
+            assert.ok(Array.isArray(products.body.products));
+            assert.equal((await request('/api/ai/business', {messages: []})).status, 401);
+            const login = await request('/api/admin/login', {email: 'ci@example.invalid', password: 'ci-only-test-password'});
+            assert.equal(login.status, 200);
+            assert.ok(login.body.token);
+            assert.equal((await request('/api/ai/business', {messages: [{role: 'user', content: 'Check sales'}]}, login.body.token)).status, 503);
+            assert.equal((await request('/api/ai/shop', {messages: [{role: 'user', content: 'Find products'}]})).status, 503);
+            console.log('API smoke tests passed.');
+          })().catch(error => { console.error(error); process.exitCode = 1; });
+          NODE
