@@ -30,18 +30,18 @@ interface OrderDetailsProps {
 
 const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onBack }) => {
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6 space-y-6">
+    <div className="rb-surface p-4 sm:p-6 space-y-6 overflow-x-auto">
       {/* Order Header */}
       <h2 className="text-xl font-bold text-gray-800">Order Details</h2>
       <p className="text-gray-600 text-sm">
-        Order ID: <span className="text-blue-600 font-medium">{order.id}</span>
+        Order ID: <span className="text-gray-800 font-medium">{order.id}</span>
       </p>
       <p className="text-gray-600 text-sm">
         Order Date: <span className="text-gray-800">{order.date}</span>
       </p>
       <p className="text-gray-600 text-sm">
         Status:{" "}
-        <span className="text-green-600 font-semibold">{order.status}</span>
+        <span className="text-gray-800 font-semibold">{order.status}</span>
       </p>
 
       {/* Customer Details */}
@@ -109,13 +109,13 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onBack }) => {
 
       {/* Total Price */}
       <p className="text-lg font-bold text-gray-800">
-        Total: <span className="text-blue-600">{order.total}</span>
+        Total: <span className="text-gray-800">{order.total}</span>
       </p>
 
       {/* Back Button */}
       <button
         onClick={onBack}
-        className="px-6 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition"
+        className="rb-button transition"
       >
         Back
       </button>

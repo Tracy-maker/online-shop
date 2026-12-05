@@ -1,9 +1,10 @@
+import { loadProducts } from "../lib/products";
 import { useEffect, useState } from "react";
 import Item from "./Item";
 
 // Define the type for a collection item
 interface CollectionItem {
-  id: number;
+  id: string;
   name: string;
   image: string;
   price: number;
@@ -13,10 +14,7 @@ const NewCollections: React.FC = () => {
   const [newCollection, setNewCollection] = useState<CollectionItem[]>([]);
 
   useEffect(() => {
-    fetch("http://localhost:4000/newcollections")
-      .then((response) => response.json())
-      .then((data: CollectionItem[]) => setNewCollection(data))
-      .catch((error) => console.error("Error fetching collections:", error));
+    loadProducts().then(items => setNewCollection(items.filter((p: any) => p.newProduct))).catch(console.error);
   }, []);
 
   return (

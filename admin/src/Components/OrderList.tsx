@@ -35,15 +35,15 @@ const OrderList: React.FC<OrderListProps> = ({
   onUpdateStatus,
 }) => {
   return (
-    <div className="bg-gray-100 min-h-screen p-8">
-      <div className="space-y-8">
+    <div>
+      <div className="space-y-4">
         {orders.map((order) => (
           <div
             key={order.id}
-            className="bg-white rounded-xl shadow-md p-8 flex items-center justify-between hover:shadow-lg transform transition duration-150"
+            className="rb-surface p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
           >
             {/* Order Details */}
-            <div className="flex items-center space-x-10">
+            <div className="flex flex-wrap items-center gap-5">
               {/* Order ID */}
               <div>
                 <h2 className="text-lg font-semibold text-gray-700">
@@ -74,7 +74,7 @@ const OrderList: React.FC<OrderListProps> = ({
                 <select
                   value={order.status}
                   onChange={(e) => onUpdateStatus(order.id, e.target.value)}
-                  className="p-2 rounded-md border border-gray-300 bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm"
+                  className="rb-field text-sm"
                 >
                   <option value="Order Placed">Order Placed</option>
                   <option value="Packing">Packing</option>
@@ -88,7 +88,7 @@ const OrderList: React.FC<OrderListProps> = ({
             {/* Action Button */}
             <button
               onClick={() => onSelectOrder(order)}
-              className="px-8 py-3 text-sm font-semibold bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition duration-300"
+              className="rb-button"
             >
               View Details
             </button>

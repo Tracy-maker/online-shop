@@ -1,4 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;700&family=Poppins:wght@300;400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;700&family=Poppins:wght@300;400;500;600;700&display=swap");
+
+@import "./brand.css";
 
 @tailwind base;
 @tailwind components;
@@ -15,7 +17,7 @@ body,
 p {
   font-family: "Poppins", sans-serif;
   font-weight: 300;
-  cursor: url("./src/Assets/leaf.png"), auto; /* Corrected to absolute path */
+  cursor: url("./Assets/leaf.png"), auto;
 }
 
 .dropdown-icon {

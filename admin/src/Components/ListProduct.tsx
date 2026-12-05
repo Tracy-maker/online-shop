@@ -18,8 +18,10 @@ const ListProduct: React.FC = () => {
   // Fetch products from the server
   const fetchInfo = async (): Promise<void> => {
     try {
-      const response = await fetch("http://localhost:4000/allproducts");
-      const data: Product[] = await response.json(); // Explicitly type as Product[]
+      const response = await fetch("/api/products/list");
+      const result = await response.json();
+      if (!result.success) throw new Error(result.message);
+      const data: Product[] = result.products.map((p: any) => ({ ...p, id: p._id, image: p.images?.[0], old_price: p.price, new_price: p.price })); // Explicitly type as Product[]
       setAllProducts(data);
     } catch (error) {
       console.error("Failed to fetch products:", error);
@@ -30,9 +32,10 @@ const ListProduct: React.FC = () => {
   const removeProduct = async (id: string): Promise<void> => {
     if (window.confirm("Are you sure you want to remove this product?")) {
       try {
-        await fetch("http://localhost:4000/removeproduct", {
+        await fetch("/api/products/remove", {
           method: "POST",
           headers: {
+            Authorization: `Bearer ${localStorage.getItem("admin-token") || ""}`,
             Accept: "application/json",
             "Content-Type": "application/json",
           },
@@ -51,21 +54,22 @@ const ListProduct: React.FC = () => {
   }, []);
 
   return (
-    <div className="max-w-7xl mx-auto p-6 bg-white shadow-md rounded-lg">
+    <div className="rb-page">
       {/* Go Back Button */}
       <button
         onClick={() => navigate(-1)}
-        className="mb-6 px-4 py-2 bg-gray-900 text-white font-semibold rounded-md shadow hover:bg-gray-700 transition"
+        className="rb-button-secondary mb-6"
       >
         Go Back
       </button>
 
-      <h1 className="text-3xl font-extrabold text-gray-800 text-center mb-8">
+      <h1 className="rb-title mb-8">
         Product List
       </h1>
 
       {/* Table Header */}
-      <div className="grid grid-cols-6 gap-4 bg-gray-900 text-white font-medium p-4 rounded-t-md">
+      <div className="rb-surface overflow-x-auto"><div className="min-w-[680px]">
+      <div className="grid grid-cols-6 gap-4 bg-gray-100 text-gray-800 font-medium p-4 border-b">
         <p className="text-center">Image</p>
         <p className="text-center">Title</p>
         <p className="text-center">Old Price</p>
@@ -87,7 +91,7 @@ const ListProduct: React.FC = () => {
                 <img
                   src={product.image}
                   alt={product.name}
-                  className="w-14 h-14 rounded-md object-cover"
+                  className="w-16 h-20 rounded-md object-cover"
                 />
               </div>
 
@@ -95,19 +99,19 @@ const ListProduct: React.FC = () => {
               <p className="text-gray-800 font-medium text-center">
                 {product.name}
               </p>
-              <p className="text-red-500 line-through text-center">
+              <p className="text-gray-500 line-through text-center">
                 ${product.old_price}
               </p>
-              <p className="text-green-600 font-semibold text-center">
+              <p className="text-gray-800 font-semibold text-center">
                 ${product.new_price}
               </p>
-              <p className="text-gray-600 text-center">{product.category}</p>
+              <p className="text-gray-600 text-center capitalize">{product.category}</p>
 
               {/* Action Button */}
               <div className="flex justify-center">
                 <button
                   onClick={() => removeProduct(product.id)}
-                  className="text-red-500 hover:text-red-600 transition"
+                  aria-label={`Remove ${product.name}`} className="text-red-700 hover:text-red-900 transition"
                 >
                   <img
                     src="https://img.icons8.com/?size=30&id=71200&format=png"
@@ -123,7 +127,7 @@ const ListProduct: React.FC = () => {
             No products found. Please add some products.
           </p>
         )}
-      </div>
+      </div></div></div>
     </div>
   );
 };

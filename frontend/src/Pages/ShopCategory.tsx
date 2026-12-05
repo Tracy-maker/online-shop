@@ -6,7 +6,7 @@ import CategorySection from "../Components/CategorySection";
 
 // Define types for the product and context
 interface Product {
-  id: number;
+  id: string;
   name: string;
   image: string;
   price: number;

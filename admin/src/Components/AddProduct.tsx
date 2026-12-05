@@ -1,4 +1,5 @@
 import { useState, ChangeEvent } from "react";
+import { requestAI } from "../lib/ai";
 import { useNavigate } from "react-router-dom";
 import { Product, SubcategoryOptions,subcategoryOptions } from "../types";
 
@@ -18,6 +19,20 @@ const AddProduct: React.FC = () => {
   });
 
   const [loading, setLoading] = useState(false);
+  const [facts, setFacts] = useState('');
+  const [draft, setDraft] = useState<{title: string; description: string; seoTitle: string; seoDescription: string} | null>(null);
+  const [draftBusy, setDraftBusy] = useState(false);
+  const [draftError, setDraftError] = useState('');
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  async function generateDraft() {
+    if (draftBusy) return;
+    setDraftBusy(true); setDraft(null); setDraftError('');
+    try {
+      const data = await requestAI('product-draft', {name: productDetails.name, category: productDetails.category, subcategory: productDetails.subcategory, color: productDetails.color, facts});
+      setDraft(data.draft);
+    } catch (err) { setDraftError(err instanceof Error ? err.message : 'Draft failed.'); }
+    finally { setDraftBusy(false); }
+  }
 
   const toggleSize = (size: string) => {
     setProductDetails((prevDetails) => ({
@@ -88,39 +103,14 @@ const AddProduct: React.FC = () => {
 
     try {
       const formData = new FormData();
-      images.forEach((image) => formData.append("images", image));
-
-      const uploadResponse = await fetch("http://localhost:4000/upload", {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-        },
-        body: formData,
+      images.forEach((image, i) => formData.append(`image${i + 1}`, image));
+      Object.entries(productDetails).forEach(([key, value]) => {
+        if (key !== 'id' && key !== 'sizes') formData.append(key, String(value));
       });
-
-      if (!uploadResponse.ok) {
-        throw new Error("Image upload failed.");
-      }
-
-      const uploadData = await uploadResponse.json();
-      if (!uploadData.success) {
-        throw new Error("Image upload failed.");
-      }
-
-      const product = { ...productDetails, images: uploadData.image_urls };
-      const addResponse = await fetch("http://localhost:4000/addproduct", {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(product),
-      });
-
-      if (!addResponse.ok) {
-        throw new Error("Failed to add product.");
-      }
-
+      formData.append('sizes', JSON.stringify(Object.fromEntries(productDetails.sizes.map(size => [size, quantities[size] || 0]))));
+      formData.append('usage', 'casual');
+      const addResponse = await fetch('/api/products/add', { method: 'POST', headers: { Authorization: `Bearer ${localStorage.getItem('admin-token') || ''}` }, body: formData });
+      if (!addResponse.ok) throw new Error('Failed to add product. Please log in as admin.');
       const addData = await addResponse.json();
       if (addData.success) {
         alert("Product successfully added!");
@@ -135,6 +125,7 @@ const AddProduct: React.FC = () => {
           bestSeller: false,
         });
         setImages([]);
+        setQuantities({}); setFacts(''); setDraft(null);
       } else {
         throw new Error("Failed to add product.");
       }
@@ -146,21 +137,29 @@ const AddProduct: React.FC = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto p-12 bg-gradient-to-br from-gray-50 to-gray-100 shadow-xl rounded-2xl">
+    <div className="rb-page rb-page-form">
       {/* Go Back Button */}
       <button
         onClick={() => navigate(-1)}
-        className="mb-6 px-6 py-3 bg-gray-800 text-gray-300 rounded-lg hover:bg-gray-700 transition"
+        className="rb-button-secondary mb-6"
       >
         Go Back
       </button>
 
-      <h2 className="text-4xl font-bold text-gray-800 text-center mb-12">
+      <h2 className="rb-title mb-8">
         Add New Product
       </h2>
 
+      <section className="rb-ai-panel p-5 sm:p-7 space-y-3 mb-8">
+        <p className="rb-ai-label">Rimberio Intelligence</p><h3 className="text-2xl font-semibold">AI Product Listing Assistant</h3>
+        <p className="text-sm text-gray-600">Enter a product name below and verified details here. Generate English copy and SEO suggestions, review them, then apply the title and description. Nothing is published automatically.</p>
+        <textarea value={facts} onChange={e => setFacts(e.target.value)} maxLength={1500} rows={3} className="rb-field w-full" placeholder="e.g. 100% cotton, relaxed fit, machine wash cold (only if verified)" aria-label="Verified product facts"/>
+        <button type="button" disabled={draftBusy || !facts.trim() || !productDetails.name.trim()} onClick={generateDraft} className="rb-button">{draftBusy ? 'Generating…' : 'Generate AI Draft'}</button>
+        {draftError && <p role="alert" className="text-red-700 text-sm">{draftError}</p>}
+        {draft && <div className="border rounded p-4 space-y-2"><p><strong>Title:</strong> {draft.title}</p><p><strong>Description:</strong> {draft.description}</p><p><strong>SEO title:</strong> {draft.seoTitle}</p><p><strong>SEO description:</strong> {draft.seoDescription}</p><p className="text-xs text-gray-500">SEO suggestions are for manual copying; the original product schema has no SEO fields.</p><button type="button" onClick={() => setProductDetails(prev => ({...prev, name: draft.title, description: draft.description}))} className="rb-button-secondary">Apply title & description</button></div>}
+      </section>
       {/* Form Fields */}
-      <div className="space-y-8">
+      <div className="space-y-8 rb-surface p-4 sm:p-8">
         {/* Product Name */}
         <div>
           <label className="block text-lg font-medium mb-2">
@@ -172,7 +171,7 @@ const AddProduct: React.FC = () => {
             type="text"
             name="name"
             placeholder="Enter product name"
-            className="w-full px-4 py-3 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 text-gray-700"
+            className="rb-field w-full"
           />
         </div>
 
@@ -187,19 +186,19 @@ const AddProduct: React.FC = () => {
             name="description"
             rows={4}
             placeholder="Enter product description"
-            className="w-full px-4 py-3 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 text-gray-700"
+            className="rb-field w-full"
           ></textarea>
         </div>
  
         {/* Category and Subcategory */}
-        <div className="grid grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
             <label className="block text-lg font-medium mb-2">Category</label>
             <select
               value={productDetails.category}
               onChange={changeHandler}
               name="category"
-              className="w-full px-4 py-3 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 text-gray-700"
+              className="rb-field w-full"
             >
               <option value="women">Women</option>
               <option value="men">Men</option>
@@ -214,7 +213,7 @@ const AddProduct: React.FC = () => {
               value={productDetails.subcategory}
               onChange={changeHandler}
               name="subcategory"
-              className="w-full px-4 py-3 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 text-gray-700"
+              className="rb-field w-full"
             >
               {subcategoryOptions[productDetails.category].map(
                 (subcategory) => (
@@ -238,19 +237,19 @@ const AddProduct: React.FC = () => {
             type="number"
             name="price"
             placeholder="Enter product price"
-            className="w-full px-4 py-3 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 text-gray-700"
+            className="rb-field w-full"
           />
         </div>
 
         {/* Color and Best Seller */}
-        <div className="grid grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
             <label className="block text-lg font-medium mb-2">Color</label>
             <select
               value={productDetails.color}
               onChange={changeHandler}
               name="color"
-              className="w-full px-4 py-3 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 text-gray-700"
+              className="rb-field w-full"
             >
               <option value="Black">Black</option>
               <option value="White">White</option>
@@ -263,7 +262,7 @@ const AddProduct: React.FC = () => {
               name="bestSeller"
               checked={productDetails.bestSeller}
               onChange={changeHandler}
-              className="w-5 h-5 focus:ring-2 focus:ring-blue-500 rounded border-gray-300"
+              className="w-5 h-5 focus:ring-2 focus:ring-gray-500 rounded border-gray-300"
             />
             <label className="text-lg font-medium text-gray-700">
               Add to Best Seller
@@ -274,29 +273,33 @@ const AddProduct: React.FC = () => {
         {/* Sizes */}
         <div>
           <p className="mb-2">Select Sizes</p>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             {["S", "M", "L", "XL", "XXL"].map((size) => (
-              <div
+              <button
+                type="button"
+                aria-pressed={productDetails.sizes.includes(size)}
                 key={size}
                 onClick={() => toggleSize(size)}
                 className={`px-3 py-1 cursor-pointer rounded-lg ${
                   productDetails.sizes.includes(size)
-                    ? "bg-blue-500 text-white"
+                    ? "bg-gray-800 text-white"
                     : "bg-gray-200 text-gray-700"
                 }`}
               >
                 {size}
-              </div>
+              </button>
             ))}
           </div>
         </div>
+
+        {productDetails.sizes.length > 0 && <section className="rb-surface p-4"><h3 className="font-semibold mb-2">Stock quantity per selected size</h3><div className="flex flex-wrap gap-3">{productDetails.sizes.map(size => <label key={size} className="flex items-center gap-2">{size}<input type="number" min={0} max={100000} step={1} value={quantities[size] || 0} onChange={e => setQuantities(prev => ({...prev, [size]: Math.min(100000, Math.max(0, Math.floor(Number(e.target.value) || 0)))}))} className="border rounded p-2 w-24"/></label>)}</div></section>}
 
         {/* Image Upload */}
         <div>
           <label className="block text-lg font-medium mb-2">
             Product Images (1-4) <span className="text-red-500">*</span>
           </label>
-          <div className="flex gap-4">
+          <div className="flex flex-wrap gap-4">
             {Array.from({ length: 4 }).map((_, index) => (
               <div
                 key={index}
@@ -320,7 +323,7 @@ const AddProduct: React.FC = () => {
             multiple
             accept="image/*"
             onChange={imageHandler}
-            className="mt-4"
+            className="mt-4 max-w-full"
           />
         </div>
 
@@ -331,7 +334,7 @@ const AddProduct: React.FC = () => {
           className={`w-full py-4 rounded-lg font-semibold shadow-md transition ${
             loading
               ? "bg-gray-400 cursor-not-allowed"
-              : "bg-gray-800 text-gray-300 hover:bg-gray-700"
+              : "bg-gray-800 text-white hover:bg-gray-700"
           }`}
         >
           {loading ? "Adding Product..." : "Add Product"}

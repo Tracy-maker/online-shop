@@ -76,16 +76,17 @@ const OrderManagement: React.FC = () => {
   };
 
   return (
-    <div className="p-8 bg-gray-100 min-h-screen">
-      <h1 className="text-3xl font-bold text-gray-800 mb-6 text-center">
+    <div className="rb-page">
+      <h1 className="rb-title mb-6">
         Order Management
       </h1>
 
+      <p className="rb-demo-note mb-6">Sample orders · changes are local to this demonstration.</p>
       {/* Conditional Global Go Back Button */}
       {!selectedOrder && (
         <button
           onClick={() => navigate(-1)}
-          className="mb-6 px-4 py-2 bg-gray-900 text-white font-semibold rounded-md shadow hover:bg-gray-700 transition"
+          className="rb-button-secondary mb-6"
         >
           Go Back
         </button>
@@ -97,7 +98,7 @@ const OrderManagement: React.FC = () => {
           <div className="mb-4">
             <button
               onClick={() => setSelectedOrder(null)}
-              className="px-4 py-2 bg-gray-800 text-white font-medium text-sm rounded-full shadow hover:bg-gray-600 transition-all duration-300"
+              className="rb-button-secondary"
             >
               Go Back
             </button>

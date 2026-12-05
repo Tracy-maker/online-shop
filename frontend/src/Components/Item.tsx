@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { AiOutlineHeart, AiOutlineShoppingCart } from "react-icons/ai";
 
 interface ItemProps {
-  id: number;
+  id: string;
   name: string;
   price: number;
   image: string;

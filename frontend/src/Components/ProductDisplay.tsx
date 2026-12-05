@@ -3,7 +3,7 @@ import { ShopContext } from "../Context/ShopContext";
 
 interface ProductDisplayProps {
   product: {
-    id: number;
+    id: string;
     name: string;
     image: string;
     price: number;

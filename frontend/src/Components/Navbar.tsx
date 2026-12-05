@@ -48,7 +48,7 @@ const Navbar: React.FC = () => {
     <nav className="bg-white/80 text-black shadow-lg top-0 z-50 fixed w-full">
       <div className="w-full px-6 py-3 flex items-center justify-between">
         {/* Logo */}
-        <Link to="/" className="text-2xl font-bold text-gray-800">
+        <Link to="/" className="rb-brand text-gray-800">
           Rimberio
         </Link>
 
@@ -87,7 +87,7 @@ const Navbar: React.FC = () => {
                 d="M3.75 6h16.5M4.5 6l1.5 12h12l1.5-12M9.75 10.5v6m4.5-6v6"
               />
             </svg>
-            <span className="absolute -top-1 -right-2 bg-blue-600 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full">
+            <span className="absolute -top-1 -right-2 bg-gray-800 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full">
               {getTotalCartItems()}
             </span>
           </Link>

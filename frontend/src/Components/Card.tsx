@@ -4,7 +4,7 @@ import { useInView } from "react-intersection-observer";
 
 // Define the type for the trend object
 interface Trend {
-  id: number;
+  id: string;
   image: string;
   title: string;
   content: string;
