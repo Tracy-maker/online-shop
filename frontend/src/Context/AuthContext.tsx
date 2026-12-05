@@ -29,11 +29,11 @@ const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   useEffect(() => {
     const token = localStorage.getItem("auth-token");
     if (token) {
-      fetch("http://localhost:4000/verifytoken", {
-        method: "POST",
+      fetch("/api/user/check-auth", {
+        method: "GET",
         headers: {
           "Content-Type": "application/json",
-          "auth-token": token,
+          Authorization: `Bearer ${token}`,
         },
       })
         .then((response) => response.json())
@@ -61,8 +61,8 @@ const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = async (credentials: { email: string; password: string }): Promise<{ success: boolean; message?: string }> => {
     setLoading(true);
     try {
-      const response = await fetch("http://localhost:4000/api/login", {
-        method: "POST",
+      const response = await fetch("/api/user/login", {
+        method: "GET",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(credentials),
       });

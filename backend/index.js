@@ -16,15 +16,18 @@ app.use(cors());
 app.use("/images", express.static("upload/images"));
 
 // Connect to the database and Cloudinary
-connectDB();
 connectCloudinary();
 
 // Routes
 app.use("/api/products", productRoutes);
 app.use("/api/user", userRoutes); 
 app.use("/api/admin", adminRoutes);
+app.use("/api/ai", require("./routes/aiRoutes"));
 
 // Server Listener
-app.listen(port, () => {
-  console.log(`Server is running on port ${port}`);
-});
+app.get("/api/health", (_req, res) => res.json({ success: true }));
+if (!process.env.MONGODB_URI || !process.env.JWT_SECRET) {
+  console.error("Set MONGODB_URI and JWT_SECRET in backend/.env");
+  process.exit(1);
+}
+connectDB().then(() => app.listen(port, () => console.log(`Server is running on port ${port}`)));

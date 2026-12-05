@@ -2,44 +2,44 @@ import { Link } from "react-router-dom";
 
 function Login() {
   return (
-    <div className="h-[calc(100vh-200px)] flex items-center justify-center bg-gradient-to-br from-purple-900 via-blue-900 to-black relative overflow-hidden">
-      {/* Dynamic Background Animation */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-0 left-0 w-96 h-96 bg-blue-500 opacity-30 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500 opacity-30 rounded-full blur-3xl animate-pulse delay-1000"></div>
-      </div>
-
-      {/* Login Form */}
-      <div className="z-10 max-w-md w-full bg-white bg-opacity-90 p-8 rounded-lg shadow-2xl">
-        <h2 className="text-3xl font-bold mb-6 text-center text-gray-800">
-          Login
-        </h2>
-        <form>
+    <div className="rb-auth-layout">
+      <div className="rb-auth-intro"><p className="rb-eyebrow">Rimberio Studio</p><h1>Welcome back.</h1><p>A considered workspace for your collections, customers and business.</p></div>
+      <div className="rb-auth-card rb-surface"><p className="rb-eyebrow">Administrator access</p><h2 className="text-3xl mt-3 mb-6">Log in</h2>
+        <form onSubmit={async (event) => {
+          event.preventDefault();
+          const fields = new FormData(event.currentTarget);
+          try {
+            const response = await fetch('/api/admin/login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({email: fields.get('email'), password: fields.get('password')}) });
+            const data = await response.json();
+            if (!response.ok || !data.success) throw new Error(data.message);
+            localStorage.setItem('admin-token', data.token); window.location.href = '/admin';
+          } catch (error) { alert(String(error)); }
+        }}>
           <div className="mb-4">
-            <label className="block text-gray-700 font-medium">Email</label>
+            <label htmlFor="admin-email" className="block text-gray-700 font-medium">Email</label>
             <input
-              type="email"
-              className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              id="admin-email" type="email" name="email" autoComplete="username" required
+              className="rb-field w-full mt-2"
               placeholder="Enter your email"
             />
           </div>
           <div className="mb-4">
-            <label className="block text-gray-700 font-medium">Password</label>
+            <label htmlFor="admin-password" className="block text-gray-700 font-medium">Password</label>
             <input
-              type="password"
-              className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              id="admin-password" type="password" name="password" autoComplete="current-password" required
+              className="rb-field w-full mt-2"
               placeholder="Enter your password"
             />
           </div>
           <div className="text-right mb-4">
             <Link
               to="/forgot-password"
-              className="text-blue-500 hover:underline"
+              className="text-gray-700 underline"
             >
-              Forgot Password?
+              Need help signing in?
             </Link>
           </div>
-          <button className="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-2 rounded-lg font-semibold shadow-md hover:shadow-lg hover:from-blue-600 hover:to-purple-700 transition-all duration-300">
+          <button className="rb-button w-full">
             Login
           </button>
         </form>

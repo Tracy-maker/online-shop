@@ -7,7 +7,7 @@ import DescriptionBox from "../Components/DescriptionBox";
 import RelatedProducts from "../Components/RelatedProducts";
 
 interface Product {
-  id: number;
+  id: string;
   name: string;
   image: string;
   price: number;
@@ -25,7 +25,7 @@ const Product: React.FC = () => {
   const { all_product } = context;
   const { productId } = useParams<{ productId: string }>();
 
-  const product = all_product.find((e) => e.id === Number(productId));
+  const product = all_product.find((e) => e.id === productId);
 
   if (!product) {
     return <div>Product not found.</div>;

@@ -156,31 +156,31 @@ const CustomerFeedback: React.FC = () => {
 
   // Render component
   return (
-    <div className="p-6">
+    <div className="rb-page">
       <button
         onClick={() => navigate(-1)}
-        className="mb-6 px-4 py-2 bg-gray-900 text-white font-semibold rounded-md shadow hover:bg-gray-700 transition"
+        className="rb-button-secondary mb-6"
       >
         Go Back
       </button>
 
-      <h1 className="text-3xl font-bold text-gray-800 mb-4">Customer Feedback</h1>
+      <h1 className="rb-title mb-4">Customer Feedback</h1>
       <p className="text-gray-600 mb-6">
         Manage customer feedback efficiently. Respond to inquiries to maintain high customer satisfaction.
       </p>
 
-      <div className="flex items-center gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
         <input
           type="text"
           value={search}
           onChange={handleSearch}
           placeholder="Search feedback..."
-          className="flex-1 p-3 border border-gray-300 rounded-lg"
+          className="rb-field flex-1 min-w-0"
         />
         <select
           onChange={handleSort}
           value={sortOption}
-          className="p-3 border border-gray-300 rounded-lg"
+          className="rb-field"
         >
           <option value="Newest">Newest</option>
           <option value="Oldest">Oldest</option>
@@ -189,10 +189,10 @@ const CustomerFeedback: React.FC = () => {
       </div>
 
       {error && (
-        <div className="p-4 mb-4 text-sm text-red-800 bg-red-200 rounded-lg">{error}</div>
+        <div className="rb-demo-note mb-4">{error}</div>
       )}
 
-      <div className="bg-white p-6 rounded-lg shadow-lg">
+      <div className="rb-surface p-4 sm:p-6">
         <h2 className="text-2xl font-semibold text-gray-800 mb-4">Recent Feedback</h2>
         {loading ? (
           <div className="space-y-4">
@@ -204,7 +204,7 @@ const CustomerFeedback: React.FC = () => {
           currentFeedbacks.map((feedback) => (
             <div
               key={feedback.id}
-              className="flex justify-between items-center p-4 border border-gray-200 rounded-lg hover:shadow-md transition"
+              className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 p-4 border-b border-gray-200"
             >
               <div>
                 <p className="text-lg font-medium text-gray-700">{feedback.customerName}</p>
@@ -213,12 +213,12 @@ const CustomerFeedback: React.FC = () => {
                   {new Date(feedback.timestamp).toLocaleString()}
                 </p>
               </div>
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-4">
                 <span
                   className={`px-3 py-1 rounded-full text-sm font-medium ${
                     feedback.status === "Resolved"
-                      ? "bg-green-100 text-green-600"
-                      : "bg-yellow-100 text-yellow-600"
+                      ? "bg-[#edf0e5] text-[#3c5033]"
+                      : "bg-[#f9eee1] text-[#80512b]"
                   }`}
                 >
                   {feedback.status}
@@ -226,7 +226,7 @@ const CustomerFeedback: React.FC = () => {
                 {feedback.status === "Pending" && (
                   <button
                     onClick={() => resolveFeedback(feedback.id)}
-                    className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition"
+                    className="rb-button"
                   >
                     Resolve
                   </button>
@@ -243,7 +243,7 @@ const CustomerFeedback: React.FC = () => {
         {currentPage > 1 && (
           <button
             onClick={() => setCurrentPage((prev) => prev - 1)}
-            className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition"
+            className="rb-button-secondary"
           >
             Previous
           </button>
@@ -251,7 +251,7 @@ const CustomerFeedback: React.FC = () => {
         {indexOfLastFeedback < filteredFeedbacks.length && (
           <button
             onClick={() => setCurrentPage((prev) => prev + 1)}
-            className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition"
+            className="rb-button-secondary"
           >
             Next
           </button>

@@ -1,8 +1,9 @@
+import { loadProducts } from "../lib/products";
 import React, { createContext, useEffect, useState } from "react";
 
 // Define the types for products and the context
 interface Product {
-  id: number;
+  id: string;
   name: string;
   image: string;
   price: number;
@@ -12,76 +13,37 @@ interface ShopContextType {
   getTotalCartAmount: () => number;
   getTotalCartItems: () => number;
   all_product: Product[];
-  cartItems: { [key: number]: number }; 
-  addToCart: (itemId: number) => void;
-  removeFromCart: (itemId: number) => void;
-  updateCartQuantity: (itemId: number, quantity: number) => void; 
+  cartItems: { [key: string]: number }; 
+  addToCart: (itemId: string) => void;
+  removeFromCart: (itemId: string) => void;
+  updateCartQuantity: (itemId: string, quantity: number) => void; 
 }
 
 export const ShopContext = createContext<ShopContextType | null>(null);
 
-const getDefaultCart = (): { [key: number]: number } => {
-  const cart: { [key: number]: number } = {};
-  for (let index = 0; index <= 300; index++) {
-    cart[index] = 0;
-  }
-  return cart;
+const getDefaultCart = (): { [key: string]: number } => {
+  return {};
 };
 
 const ShopContextProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [cartItems, setCartItems] = useState<{ [key: number]: number }>(getDefaultCart());
+  const [cartItems, setCartItems] = useState<{ [key: string]: number }>(() => { try { return JSON.parse(localStorage.getItem("shop-cart") || "{}"); } catch { return getDefaultCart(); } });
   const [all_product, setAllProduct] = useState<Product[]>([]);
 
   useEffect(() => {
-    fetch("http://localhost:4000/allproducts")
-      .then((response) => response.json())
-      .then((data) => setAllProduct(data));
+    loadProducts().then(setAllProduct).catch(console.error);
   }, []);
 
-  const addToCart = (itemId: number) => {
-    setCartItems((prev) => ({ ...prev, [itemId]: prev[itemId] + 1 }));
-    if (localStorage.getItem("auth-token")) {
-      fetch("http://localhost:4000/addtocart", {
-        method: "POST",
-        headers: {
-          Accept: "application/form-data",
-          "auth-token": localStorage.getItem("auth-token") || "",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ itemId }),
-      })
-        .then((response) => response.json())
-        .then((data) => console.log(data));
-    }
-  };
+  useEffect(() => { localStorage.setItem("shop-cart", JSON.stringify(cartItems)); }, [cartItems]);
 
-   // Implement updateCartQuantity
-   const updateCartQuantity = (itemId: number, quantity: number) => {
-    setCartItems((prev) => ({ ...prev, [itemId]: Math.max(quantity, 0) }));
-  };
-
-  const removeFromCart = (itemId: number) => {
-    setCartItems((prev) => ({ ...prev, [itemId]: prev[itemId] - 1 }));
-    if (localStorage.getItem("auth-token")) {
-      fetch("http://localhost:4000/removefromcart", {
-        method: "POST",
-        headers: {
-          Accept: "application/form-data",
-          "auth-token": localStorage.getItem("auth-token") || "",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ itemId }),
-      })
-        .then((response) => response.json())
-        .then((data) => console.log(data));
-    }
-  };
+  const addToCart = (itemId: string) => setCartItems(prev => ({ ...prev, [itemId]: (prev[itemId] || 0) + 1 }));
+  const updateCartQuantity = (itemId: string, quantity: number) => setCartItems(prev => ({ ...prev, [itemId]: Math.max(quantity, 0) }));
+  const removeFromCart = (itemId: string) => setCartItems(prev => ({ ...prev, [itemId]: Math.max((prev[itemId] || 0) - 1, 0) }));
 
   const getTotalCartAmount = (): number => {
     let totalAmount = 0;
     for (const item in cartItems) {
       if (cartItems[item] > 0) {
-        const itemInfo = all_product.find((product) => product.id === Number(item));
+        const itemInfo = all_product.find((product) => product.id === item);
         if (itemInfo) {
           totalAmount += itemInfo.price * cartItems[item];
         }

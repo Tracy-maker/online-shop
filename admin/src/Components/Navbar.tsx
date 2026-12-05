@@ -1,55 +1,19 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 
-const Navbar: React.FC = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false); // State with explicit type
+const links = [
+  ["Dashboard", "/admin"], ["Add Product", "/addproduct"],
+  ["Products", "/listproduct"], ["Orders", "/ordermanagement"],
+  ["Feedback", "/customerfeedback"], ["AI Analyst", "/ai-business"],
+];
+export default function Navbar() {
   const navigate = useNavigate();
-
-  // Logout functionality
-  const handleLogout = (): void => {
-    console.log("Logged out");
-    setIsLoggedIn(false);
-    navigate("/login");
-  };
-
-  // Login functionality
-  const handleLogin = (): void => {
-    console.log("Logged in");
-    setIsLoggedIn(true);
-    navigate("/login");
-  };
-
-  return (
-    <nav className="bg-gradient-to-r from-gray-100 to-gray-200 text-gray-800 py-4 shadow-md">
-      <div className="container mx-auto flex justify-between items-center px-6">
-        {/* Store Name */}
-        <div className="flex items-center space-x-4">
-          <h1 className="text-lg font-semibold tracking-wide text-gray-900">
-            Rimberio ONLINE SOLUTION
-          </h1>
-        </div>
-
-        {/* Right Section - User Actions */}
-        <div className="flex items-center space-x-4">
-          {isLoggedIn ? (
-            <button
-              onClick={handleLogout}
-              className="text-sm text-gray-800 bg-red-500 px-4 py-2 rounded-lg hover:bg-red-600 transition"
-            >
-              Logout
-            </button>
-          ) : (
-            <button
-              onClick={handleLogin}
-              className="text-sm text-white bg-blue-500 px-4 py-2 rounded-lg hover:bg-blue-600 transition"
-            >
-              Login
-            </button>
-          )}
-        </div>
-      </div>
-    </nav>
-  );
-};
-
-export default Navbar;
+  useLocation();
+  const loggedIn = Boolean(localStorage.getItem("admin-token"));
+  return <nav className="rb-admin-nav" aria-label="Administration">
+    <div className="rb-nav-inner">
+      <Link to="/" className="rb-brand">Rimberio <span className="rb-nav-tag">Studio</span></Link>
+      <div className="rb-nav-actions">{loggedIn ? <button className="rb-button-secondary" onClick={() => { localStorage.removeItem("admin-token"); navigate("/login"); }}>Log out</button> : <Link to="/login" className="rb-button">Log in</Link>}</div>
+    </div>
+    <div className="rb-nav-links">{links.map(([label,path]) => <NavLink key={path} to={path} className={({isActive}) => isActive ? "rb-nav-link active" : "rb-nav-link"}>{label}</NavLink>)}</div>
+  </nav>;
+}

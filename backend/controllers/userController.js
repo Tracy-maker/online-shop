@@ -2,7 +2,9 @@ const User = require("../models/userModel");
 const generateJWTToken = require("../utils/generateJWTToken");
 const generateVerificationToken = require("../utils/generateVerificationToken");
 const { sendVerificationEmail, sendWelcomeEmail } = require("../resend/email");
-const bcrypt = require("bcrypt");
+const crypto = require("crypto");
+const { sendPasswordResetEmail } = require("../resend/email");
+const bcrypt = require("bcryptjs");
 
 const signup = async (req, res) => {
   const { name, email, password } = req.body;
@@ -25,7 +27,7 @@ const signup = async (req, res) => {
     });
     await user.save();
 
-    generateJWTToken(res, user._id);
+    const token = generateJWTToken(res, user._id);
 
     await sendVerificationEmail(user.email, verificationToken);
 
@@ -33,8 +35,7 @@ const signup = async (req, res) => {
       success: true,
       message: "User created successfully",
       user: {
-        ...user._doc,
-        password: undefined,
+        name: user.name, email: user.email,
       },
     });
   } catch (error) {
@@ -58,18 +59,18 @@ const login = async (req, res) => {
         .status(401)
         .json({ success: false, message: "Invalid email or password" });
     }
-    const isVerified = user.isVerified();
+    const isVerified = user.isVerified;
     if (!isVerified) {
       return res
         .status(401)
         .json({ success: false, message: "Email not verified" });
     }
 
-    generateJWTToken(res, user._id);
+    const token = generateJWTToken(res, user._id);
 
     res.status(200).json({
       success: true,
-      message: "Login successful",
+      message: "Login successful", token, user: { name: user.name, email: user.email },
     });
   } catch (err) {
     console.log("error logging in ", err);
@@ -87,14 +88,14 @@ const verifyEmail = async (req, res) => {
   try {
     const user = await User.findOne({
       verificationToken: code,
-      verificationTokenExpiresAt: { $gt: Date.now() },
+      verificationExpiresAt: { $gt: Date.now() },
     });
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
 
-    const isVerified = user.isVerified();
+    const isVerified = user.isVerified;
     if (isVerified) {
       return res.status(400).json({ message: "Email already verified" });
     }
@@ -126,7 +127,7 @@ const forgotPassword = async (req, res) => {
     user.resetPasswordExpiresAt = resetPasswordExpiresAt;
 
     await user.save();
-    await sendResetPasswordEmail(
+    await sendPasswordResetEmail(
       user.email,
       `${process.env.CLIENT_URL}/reset-password/${resetPasswordToken}`
     );
@@ -141,7 +142,8 @@ const forgotPassword = async (req, res) => {
 };
 
 const resetPassword = async (req, res) => {
-  const { token, password } = req.body;
+  const { token } = req.params;
+  const { password } = req.body;
   try {
     const user = await User.findOne({
       resetPasswordToken: token,
@@ -171,7 +173,7 @@ const resetPassword = async (req, res) => {
 
 const checkAuth = async (req, res) => {
   try {
-    const user = await User.findById(req.userId);
+    const user = await User.findById(req.user.userId);
     if (!user) {
       return res
         .status(400)
@@ -179,7 +181,7 @@ const checkAuth = async (req, res) => {
     }
     res
       .status(200)
-      .json({ success: true, user: { ...user._doc, password: undefined } });
+      .json({ success: true, user: { name: user.name, email: user.email } });
   } catch (error) {
     console.log("error checking auth", error);
     res.status(400).json({ success: false, message: error.message });

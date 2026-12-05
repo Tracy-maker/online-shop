@@ -3,7 +3,7 @@ import Item from "./Item";
 
 // Define the interface for a product
 interface Product {
-  id: number;
+  id: string;
   name: string;
   image: string;
   price: number;

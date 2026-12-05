@@ -1,9 +1,10 @@
+import { loadProducts } from "../lib/products";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 // Define the type for a product
 interface Product {
-  id: number;
+  id: string;
   name: string;
   image: string;
 }
@@ -20,11 +21,8 @@ const Popular: React.FC<PopularProps> = ({ category }) => {
     const fetchPopularProducts = async () => {
       setIsLoading(true);
       try {
-        const response = await fetch(
-          `http://localhost:4000/popularin${category.toLowerCase()}`
-        );
-        const data: Product[] = await response.json();
-        setPopularProducts(data);
+        const data = await loadProducts();
+        setPopularProducts(data.filter((p: any) => p.category === category.toLowerCase() && p.bestSeller));
       } catch (error) {
         console.error("Failed to fetch popular products:", error);
       } finally {

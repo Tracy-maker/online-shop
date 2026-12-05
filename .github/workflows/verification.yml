@@ -1,0 +1,82 @@
+name: Rimberio verification
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: --health-cmd "mongosh --eval 'db.adminCommand({ping:1})'" --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017/rimberio_ci
+      TEST_MONGO_URI: mongodb://127.0.0.1:27017
+      JWT_SECRET: local-ci-only-not-a-production-secret
+      ADMIN_EMAIL: ci@example.invalid
+      TEST_ADMIN_EMAIL: ci@example.invalid
+      TEST_ADMIN_PASSWORD: ci-only-test-password
+      AI_SHOP_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: |
+          npm install --global yarn@1.22.22
+          yarn install --frozen-lockfile
+      - name: Run unit tests
+        run: |
+          mkdir -p test-reports
+          set -o pipefail
+          yarn test:unit | tee test-reports/unit.tap
+      - name: Run database and API integration tests
+        run: |
+          set -o pipefail
+          yarn test:integration | tee test-reports/integration.tap
+      - name: Build storefront
+        run: yarn workspace frontend build
+      - name: Build admin
+        run: yarn workspace admin build
+      - name: Install browser test tooling
+        run: |
+          npm install --prefix tests/browser --no-package-lock
+          cd tests/browser
+          npx playwright install --with-deps chromium
+      - name: Start services and run smoke and browser regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ADMIN_PASSWORD_HASH="$(node -e "console.log(require('bcryptjs').hashSync(process.env.TEST_ADMIN_PASSWORD, 10))")"
+          (cd backend && node index.js) > test-reports/backend.log 2>&1 &
+          (cd frontend && yarn preview --host 127.0.0.1 --port 5173 --strictPort) > test-reports/frontend.log 2>&1 &
+          (cd admin && yarn preview --host 127.0.0.1 --port 5174 --strictPort) > test-reports/admin.log 2>&1 &
+          trap 'cat test-reports/backend.log test-reports/frontend.log test-reports/admin.log; kill $(jobs -p) 2>/dev/null || true' EXIT
+          for port in 4000 5173 5174; do
+            endpoint="/"
+            if [ "$port" = 4000 ]; then endpoint="/api/health"; fi
+            curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$port$endpoint" > /dev/null
+          done
+          yarn test:smoke | tee test-reports/smoke.tap
+          yarn test:browser | tee test-reports/browser.tap
+      - name: Run outstanding release requirements
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd frontend && yarn preview --host 127.0.0.1 --port 5173 --strictPort) > test-reports/release-preview.log 2>&1 &
+          trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:5173/ > /dev/null
+          yarn test:release | tee test-reports/release.tap
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rimberio-test-reports
+          path: test-reports/
