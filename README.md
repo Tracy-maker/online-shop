@@ -19,15 +19,16 @@ Use Node.js 22, Yarn Classic and a MongoDB database. Follow [Local Setup](README
 - [Local Setup and Recovery](README-Local-Setup.md)
 - [AI Agent Setup and Testing](README-AI-Agent.md)
 - [Unified Design System](README-Design-System.md)
+- [QA Test Suite and Test Plan](tests/README.md)
 
 ## Development checks
 
 ```bash
-node --test backend/tests/ai.test.js
+yarn test
 yarn build
 ```
 
-The AI unit tests use simulated services. Full integration testing with a configured database, payment provider, email service and AI provider is still required. This project is a local MVP, not a production-ready deployment.
+See the QA test suite for unit, MongoDB integration, browser, smoke and release checks. External provider sandbox tests and full production acceptance are still required. This project is a local MVP, not a production-ready deployment.
 
 ## Security and contribution guidelines
 
