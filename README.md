@@ -49,7 +49,12 @@ flowchart TD
  R --> M[Mongoose models]
  M --> DB[(MongoDB)]
  R --> X[Cloudinary and email services]
- F --> S[AI Stylist]\n U --> B[AI business analysis and product drafts]\n S --> AG[Bounded server-side agent]\n B --> AG\n AG --> M\n AG --> L[Configured model provider]
+ F --> S[AI Stylist]
+ U --> B[AI business analysis and product drafts]
+ S --> AG[Bounded server-side agent]
+ B --> AG
+ AG --> M
+ AG --> L[Configured model provider]
 ```
 
 ## Business and data flow
@@ -83,7 +88,9 @@ The diagram describes the intended application structure, not proof of a complet
 | `backend/config/`, `backend/middleware/` | Provider configuration, authorization, upload and error handling |
 | `backend/resend/`, `backend/utils/` | Email templates and token helpers |
 | `package.json` | Workspace orchestration |
-| `backend/ai/`, `backend/routes/aiRoutes.js` | AI tools, bounded calls and access checks |\n| `frontend/src/lib/products.ts`, `admin/src/lib/ai.ts` | Client-side integration helpers |\n| `tests/`, `backend/tests/`, `.github/workflows/verification.yml` | Unit, integration, browser, smoke and release checks |
+| `backend/ai/`, `backend/routes/aiRoutes.js` | AI tools, bounded calls and access checks |
+| `frontend/src/lib/products.ts`, `admin/src/lib/ai.ts` | Client-side integration helpers |
+| `tests/`, `backend/tests/`, `.github/workflows/verification.yml` | Unit, integration, browser, smoke and release checks |
 
 ## Implementation boundaries
 
