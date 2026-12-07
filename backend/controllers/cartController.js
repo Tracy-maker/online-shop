@@ -4,17 +4,14 @@ const addToCart = async (req, res) => {
   try {
     const { userId, itemId, size } = req.body;
     const userData = await userModel.findById(userId);
-    let cartData = await userData.cartData;
-    if (cartData[itemId]) {
-      if (cartData[itemId][size]) {
-        cartData[itemId][size] += 1;
-      } else {
-        cartData[itemId][size] = 1;
-      }
-    } else {
+    const cartData = userData.cartData;
+
+    // Each product stores its quantities by size.
+    if (!cartData[itemId]) {
       cartData[itemId] = {};
-      cartData[itemId][size] = 1;
     }
+    const quantitiesBySize = cartData[itemId];
+    quantitiesBySize[size] = (quantitiesBySize[size] || 0) + 1;
 
     await userModel.findByIdAndUpdate(userId, { cartData });
     res.json({ success: true, message: "Added To Cart" });
@@ -23,4 +20,5 @@ const addToCart = async (req, res) => {
     res.json({ success: false, message: error.message });
   }
 };
+
 module.exports = addToCart;
