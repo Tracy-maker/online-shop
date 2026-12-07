@@ -1,6 +1,6 @@
 const Message = require("../models/messageModel");
 const jwt = require("jsonwebtoken");
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs");
 
 const adminLogin = async (req, res) => {
   try {
@@ -16,7 +16,7 @@ const adminLogin = async (req, res) => {
       email === process.env.ADMIN_EMAIL &&
       bcrypt.compareSync(password, process.env.ADMIN_PASSWORD_HASH)
     ) {
-      const token = jwt.sign({ email }, process.env.JWT_SECRET, {
+      const token = jwt.sign({ email, role: "admin" }, process.env.JWT_SECRET, {
         expiresIn: "1h",
       });
       console.log("Login successful, token generated");

@@ -8,7 +8,7 @@ const {
   markAsSeen,
   sendMessage,
 } = require("../controllers/adminController");
-const verifyAdminToken = require("../middleware/verifyToken");
+const verifyAdminToken = require("../middleware/adminAuth");
 const { validate } = require("../middleware/errorHandler");
 
 // Admin login route

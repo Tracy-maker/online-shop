@@ -7,14 +7,15 @@ import ForgotPassword from "./Pages/ForgotPassword";
 import AddProduct from "./Components/AddProduct";
 import ListProduct from "./Components/ListProduct";
 import Admin from "./Pages/Admin";
+import AIBusiness from "./Pages/AIBusiness";
 import OrderManagement from "./Components/OrderManagement";
 import CustomerFeedback from "./Components/CustomerFeedback";
 
 function App() {
   return (
-    <div className="min-h-screen flex flex-col bg-gray-100">
+    <div className="rb-admin-shell min-h-screen flex flex-col">
       <Navbar />
-      <main className="flex-grow p-2">
+      <main className="flex-grow min-w-0">
         <Routes>
           {/* Admin Dashboard */}
           <Route path="/" element={<Home />} />
@@ -25,6 +26,7 @@ function App() {
 
           {/* Admin Features */}
           <Route path="/admin" element={<Admin />} />
+          <Route path="/ai-business" element={<AIBusiness />} />
           <Route path="/addproduct" element={<AddProduct />} />
           <Route path="/listproduct" element={<ListProduct />} />
           <Route path="/ordermanagement" element={<OrderManagement />} />

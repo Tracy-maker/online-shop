@@ -24,7 +24,7 @@ const ForgetPassword = ({ onClose }) => {
 
     try {
       const { data } = await axios.post(
-        "http://localhost:4000/api/forgot-password",
+        "/api/user/forgot-password",
         { email }
       );
       setMessage(data.message);
@@ -64,7 +64,7 @@ const ForgetPassword = ({ onClose }) => {
               placeholder="Email Address"
               className={`w-full px-4 py-3 border ${
                 error ? "border-red-500" : "border-gray-300"
-              } rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none`}
+              } rounded-md focus:ring-2 focus:ring-gray-500 focus:outline-none`}
             />
             {error && <p className="text-red-500 text-sm mt-1">{error}</p>}
           </div>

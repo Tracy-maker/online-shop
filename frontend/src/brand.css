@@ -1,0 +1,32 @@
+/* Rimberio visual system — shared by storefront and admin. */
+:root {
+  --rb-ink: #1f2937; --rb-black: #171717; --rb-muted: #4b5563;
+  --rb-paper: #ffffff; --rb-canvas: #fbf9f4; --rb-line: #e5e7eb;
+  --rb-women: #9297c8; --rb-men: #b6c796; --rb-kids: #f7cb9a;
+  --rb-lavender: #eeedf6; --rb-sage: #edf0e5; --rb-peach: #f9eee1;
+  --rb-radius: 8px; --rb-heading: "Bodoni Moda", Georgia, serif;
+  --rb-body: "Poppins", Arial, sans-serif;
+}
+body { margin: 0; color: var(--rb-ink); font-family: var(--rb-body); font-weight: 300; }
+h1,h2,h3 { font-family: var(--rb-heading); font-weight: 700; }
+button,input,select,textarea { font-family: var(--rb-body); }
+:where(button,a,input,select,textarea):focus-visible { outline: 2px solid #626795; outline-offset: 3px; }
+:where(input,select,textarea) { accent-color: var(--rb-ink); }
+button:disabled { cursor: not-allowed; }
+.rb-brand { font-family: var(--rb-body); font-size: 1.5rem; font-weight: 700; letter-spacing: -.045em; text-decoration: none; }
+.rb-eyebrow { font-size: .68rem; font-weight: 500; letter-spacing: .19em; text-transform: uppercase; }
+.rb-button, .rb-button-secondary { display: inline-flex; align-items:center; justify-content:center; gap:.5rem; padding:.75rem 1.35rem; border:1px solid var(--rb-ink); border-radius:var(--rb-radius); font-size:.875rem; font-weight:500; text-decoration:none; transition:background .18s,color .18s; }
+.rb-button { background:var(--rb-ink); color:#fff; }
+.rb-button:hover:not(:disabled) { background:#111827; }
+.rb-button-secondary { color:var(--rb-ink); background:#fff; border-color:#d1d5db; }
+.rb-button-secondary:hover:not(:disabled) { background:#f3f4f6; border-color:var(--rb-ink); }
+.rb-button:disabled,.rb-button-secondary:disabled { opacity:.5; }
+.rb-surface { background:#fff; border:1px solid var(--rb-line); border-radius:var(--rb-radius); box-shadow:0 3px 12px #1f293708; }
+.rb-ai-panel { background:var(--rb-lavender); border:1px solid #d8d7e8; border-radius:var(--rb-radius); }
+.rb-ai-label { display:inline-flex; align-items:center; gap:.4rem; color:#4d527f; font-size:.7rem; font-weight:600; letter-spacing:.12em; text-transform:uppercase; }
+.rb-ai-label::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--rb-women); }
+.rb-chat-user { background:var(--rb-ink); color:white; border-radius:var(--rb-radius); }
+.rb-chat-assistant { background:var(--rb-lavender); color:var(--rb-ink); border-radius:var(--rb-radius); }
+.rb-field { background:white; border:1px solid #d1d5db; border-radius:var(--rb-radius); padding:.75rem; color:var(--rb-ink); }
+.rb-field:focus { border-color:#626795; outline:2px solid #9297c84a; outline-offset:1px; }
+@media (prefers-reduced-motion:reduce) { .rb-button,.rb-button-secondary { transition:none; } }

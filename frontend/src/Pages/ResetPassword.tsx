@@ -22,7 +22,7 @@ const ResetPassword: React.FC = () => {
     const fetchEmail = async () => {
       try {
         const { data } = await axios.get<{ email: string }>(
-          `http://localhost:4000/api/reset-password/${token}`
+          `/api/user/reset-password/${token}`
         );
         setUserEmail(data.email);
       } catch (error) {
@@ -58,7 +58,7 @@ const ResetPassword: React.FC = () => {
 
     try {
       const { data } = await axios.post<{ message: string }>(
-        `http://localhost:4000/api/reset-password/${token}`,
+        `/api/user/reset-password/${token}`,
         { password: formData.password }
       );
       setMessage(data.message);
@@ -90,7 +90,7 @@ const ResetPassword: React.FC = () => {
               placeholder="New Password"
               className={`w-full px-4 py-3 border ${
                 error ? "border-red-500" : "border-gray-300"
-              } rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none`}
+              } rounded-md focus:ring-2 focus:ring-gray-500 focus:outline-none`}
             />
           </div>
           <div>
@@ -102,7 +102,7 @@ const ResetPassword: React.FC = () => {
               placeholder="Confirm New Password"
               className={`w-full px-4 py-3 border ${
                 error ? "border-red-500" : "border-gray-300"
-              } rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none`}
+              } rounded-md focus:ring-2 focus:ring-gray-500 focus:outline-none`}
             />
           </div>
           {error && <p className="text-red-500 text-sm mt-1">{error}</p>}

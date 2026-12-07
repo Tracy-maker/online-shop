@@ -1,166 +1,43 @@
-import { useState, useEffect } from "react";
-import { AiOutlineMessage } from "react-icons/ai";
+import { useState } from 'react';
+import { AiOutlineMessage } from 'react-icons/ai';
+import { Link } from 'react-router-dom';
 
-const AIChatWindow = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [input, setInput] = useState("");
-  const [messages, setMessages] = useState([]);
-  const [isWorkingHours, setIsWorkingHours] = useState(false);
-  const [waitingForReply, setWaitingForReply] = useState(false);
+type ProductCard = { id: string; name: string; price: number; image: string; availableSizes: string[] };
+type Message = { role: 'user' | 'assistant'; content: string; products?: ProductCard[] };
 
-  useEffect(() => {
-    const now = new Date();
-    const start = new Date();
-    const end = new Date();
-    start.setHours(8, 0, 0);
-    end.setHours(17, 0, 0);
-    setIsWorkingHours(now >= start && now <= end);
-  }, []);
-
-  const toggleWindow = () => setIsOpen(!isOpen);
-
-  const handleSend = async () => {
-    if (!input.trim()) return;
-
-    const userMessage = { type: "user", text: input };
-    setMessages((prev) => [...prev, userMessage]);
-    setInput("");
-    setWaitingForReply(true);
-
-    if (isWorkingHours) {
-      // Send to admin system for real-time response
-      await sendToAdmin(userMessage);
-    } else {
-      // Use ChatGPT for AI response
-      const aiResponse = await generateAIResponse(input);
-      setMessages((prev) => [...prev, { type: "ai", text: aiResponse }]);
-    }
-
-    setWaitingForReply(false);
-  };
-
-  const generateAIResponse = async (question) => {
+export default function AIChatWindow() {
+  const [open, setOpen] = useState(false);
+  const [input, setInput] = useState('');
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function send(text: string) {
+    if (busy || !text.trim()) return;
+    setBusy(true); setError(''); setInput('');
+    const user: Message = { role: 'user', content: text.trim() };
+    const next = [...messages, user];
+    setMessages(next);
     try {
-      const response = await fetch(
-        "https://api.openai.com/v1/chat/completions",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer YOUR_OPENAI_API_KEY`, // Replace with your API key
-          },
-          body: JSON.stringify({
-            model: "gpt-3.5-turbo",
-            messages: [{ role: "user", content: question }],
-          }),
-        }
-      );
-
+      const response = await fetch('/api/ai/shop', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: next.slice(-11).map(m => ({ role: m.role, content: m.content.slice(0, 2000) })) }) });
       const data = await response.json();
-      return data.choices[0].message.content.trim();
-    } catch (error) {
-      console.error("Error fetching AI response:", error);
-      return "Sorry, I couldn't process your question. Please try again later.";
-    }
-  };
-
-  const sendToAdmin = async (message) => {
-    try {
-      const response = await fetch("/api/admin/messages", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: message.text,
-          timestamp: new Date().toISOString(),
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to send message to admin.");
-      }
-    } catch (error) {
-      console.error("Error sending message to admin:", error);
-    }
-  };
-
-  return (
-    <div className="fixed bottom-5 right-5 z-50">
-      {/* Toggle Button */}
-      {!isOpen && (
-        <button
-          onClick={toggleWindow}
-          className="bg-gray-800 text-gray-200 px-4 py-4 rounded-full shadow-lg hover:bg-gray-700 hover:text-white transition flex items-center justify-center"
-        >
-          <AiOutlineMessage size={24} />
-        </button>
-      )}
-
-      {isOpen && (
-        <div className="w-80 bg-white shadow-lg rounded-lg p-4">
-          {/* Chat Header */}
-          <div className="flex justify-between items-center border-b pb-2 mb-4">
-            <h2 className="text-lg font-semibold text-gray-800">
-              Chat Support
-            </h2>
-            <button
-              onClick={toggleWindow}
-              className="text-gray-500 hover:text-gray-800 transition"
-            >
-              ✕
-            </button>
-          </div>
-
-          {/* Messages */}
-          <div className="space-y-2 mb-4 h-60 overflow-y-auto">
-            {messages.map((msg, index) => (
-              <div
-                key={index}
-                className={`flex ${
-                  msg.type === "user" ? "justify-end" : "justify-start"
-                }`}
-              >
-                <div
-                  className={`p-2 rounded-lg max-w-[70%] ${
-                    msg.type === "user"
-                      ? "bg-gray-800 text-gray-200"
-                      : "bg-gray-200 text-gray-800"
-                  }`}
-                >
-                  {msg.text}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Typing Indicator */}
-          {waitingForReply && (
-            <div className="text-sm text-gray-500 text-center">
-              Processing your message...
-            </div>
-          )}
-
-          {/* Input Field */}
-          <div className="flex items-center space-x-2">
-            <input
-              type="text"
-              placeholder="Type your message..."
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              className="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-400"
-              disabled={waitingForReply}
-            />
-            <button
-              onClick={handleSend}
-              className="bg-gray-800 text-gray-200 px-4 py-2 rounded-lg hover:bg-gray-700 hover:text-white transition"
-              disabled={waitingForReply}
-            >
-              Send
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
-export default AIChatWindow;
+      if (!response.ok || !data.success) throw new Error(data.message || 'AI request failed.');
+      setMessages([...next, { role: 'assistant', content: data.answer, products: data.products }]);
+    } catch (err) { setError(err instanceof Error ? err.message : 'AI unavailable.'); setMessages(messages); setInput(text); }
+    finally { setBusy(false); }
+  }
+  return <div className="fixed bottom-5 right-5 z-50">
+    {!open ? <button aria-label="Open AI shopping assistant" onClick={() => setOpen(true)} className="bg-gray-800 text-white p-4 rounded-full shadow-lg hover:bg-gray-900"><AiOutlineMessage size={24}/></button> :
+    <section aria-label="AI shopping assistant" className="rb-surface w-[360px] max-w-[calc(100vw-2.5rem)] max-h-[calc(100dvh-3rem)] overflow-y-auto p-4 shadow-xl">
+      <header className="rb-ai-panel flex justify-between items-center p-3"><div><p className="rb-ai-label">Rimberio Intelligence</p><h2 className="text-xl font-semibold">Rimberio AI Stylist</h2><p className="text-xs text-gray-500">AI recommendations from our catalog</p></div><button aria-label="Close" onClick={() => setOpen(false)}>✕</button></header>
+      <div className="h-72 max-h-[45dvh] overflow-y-auto space-y-3 py-3" aria-live="polite">
+        <p className="text-sm text-gray-600">Tell me your budget, preferred color, size or occasion. Please do not enter personal or payment information.</p>
+        {messages.length === 0 && ['Find casual women’s tops under $50', 'Show me kids’ clothing in size M'].map(t => <button key={t} onClick={() => send(t)} disabled={busy} className="rb-button-secondary block text-left text-sm">{t}</button>)}
+        {messages.map((m,i) => <div key={i} className={m.role === 'user' ? 'ml-6 rb-chat-user p-3' : 'mr-4 rb-chat-assistant p-3'}><p className="text-sm whitespace-pre-wrap break-words">{m.content}</p>{m.products?.length ? <div className="mt-2 space-y-2">{m.products.map(p => <Link key={p.id} to={`/product/${p.id}`} onClick={() => {setOpen(false); window.scrollTo(0,0);}} className="flex items-center gap-2 bg-white p-2 rounded border text-gray-800">{p.image && <img src={p.image} alt="" className="w-12 h-14 object-cover"/>}<div className="text-xs"><strong>{p.name}</strong><p>${Number(p.price).toFixed(2)}</p><p>Recorded stock: {p.availableSizes.join(', ') || 'No positive quantity'}</p></div></Link>)}</div> : null}</div>)}
+        {busy && <p className="text-sm text-gray-500">Checking your request…</p>}
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      </div>
+      <form onSubmit={e => { e.preventDefault(); void send(input); }} className="flex gap-2"><input aria-label="Message" maxLength={2000} value={input} onChange={e => setInput(e.target.value)} disabled={busy} placeholder="Ask about products…" className="rb-field min-w-0 flex-1 text-sm"/><button type="submit" disabled={busy || !input.trim()} className="rb-button !px-3">Send</button></form>
+      <button disabled={busy} onClick={() => {setMessages([]); setError(''); setInput('');}} className="text-xs text-gray-500 mt-2 underline">Clear chat</button>
+    </section>}
+  </div>;
+}

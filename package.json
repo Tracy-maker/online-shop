@@ -14,7 +14,13 @@
     "dev": "yarn concurrently \"yarn dev:admin\" \"yarn dev:frontend\" \"yarn dev:backend\"",
     "build:admin": "cd admin && yarn build",
     "build:frontend": "cd frontend && yarn build",
-    "build": "yarn build:admin && yarn build:frontend"
+    "build": "yarn build:admin && yarn build:frontend",
+    "test": "node --test tests/unit/*.test.cjs",
+    "test:unit": "node --test tests/unit/*.test.cjs",
+    "test:integration": "node --test tests/integration/*.test.cjs",
+    "test:browser": "node --test tests/browser/storefront.test.cjs tests/browser/admin.test.cjs",
+    "test:release": "node --test tests/browser/release.test.cjs",
+    "test:smoke": "node --test tests/smoke/services.test.cjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.6",

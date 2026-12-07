@@ -3,7 +3,7 @@ import { loadStripe, Stripe } from "@stripe/stripe-js";
 import { Elements, CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
 
 // Load Stripe
-const stripePromise: Promise<Stripe | null> = loadStripe("your-publishable-key-here");
+const stripePromise: Promise<Stripe | null> = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ? loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY) : Promise.resolve(null);
 
 interface DeliveryInfo {
   name: string;
@@ -78,7 +78,7 @@ const CheckoutForm: React.FC = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-3xl mx-auto p-6 bg-white rounded-lg shadow-md space-y-6">
+    <form onSubmit={handleSubmit} className="rb-surface w-full max-w-3xl mx-auto p-5 sm:p-8 space-y-6">
       <h1 className="text-3xl font-bold text-center mb-6">Checkout</h1>
 
       {/* Delivery Information */}
@@ -92,7 +92,7 @@ const CheckoutForm: React.FC = () => {
               name="name"
               value={deliveryInfo.name}
               onChange={handleDeliveryInfoChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500"
               placeholder="Enter your name"
               required
             />
@@ -104,7 +104,7 @@ const CheckoutForm: React.FC = () => {
               name="email"
               value={deliveryInfo.email}
               onChange={handleDeliveryInfoChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500"
               placeholder="Enter your email"
               required
             />
@@ -116,7 +116,7 @@ const CheckoutForm: React.FC = () => {
               name="address"
               value={deliveryInfo.address}
               onChange={handleDeliveryInfoChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500"
               placeholder="Enter your address"
               required
             />
@@ -128,7 +128,7 @@ const CheckoutForm: React.FC = () => {
               name="city"
               value={deliveryInfo.city}
               onChange={handleDeliveryInfoChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500"
               placeholder="Enter your city"
               required
             />
@@ -140,7 +140,7 @@ const CheckoutForm: React.FC = () => {
               name="state"
               value={deliveryInfo.state}
               onChange={handleDeliveryInfoChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500"
               placeholder="Enter your state"
               required
             />
@@ -152,7 +152,7 @@ const CheckoutForm: React.FC = () => {
               name="zip"
               value={deliveryInfo.zip}
               onChange={handleDeliveryInfoChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500"
               placeholder="Enter your ZIP code"
               required
             />
@@ -190,7 +190,7 @@ const CheckoutForm: React.FC = () => {
       <button
         type="submit"
         disabled={!stripe || isProcessing}
-        className="w-full py-3 mt-6 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition"
+        className="w-full py-3 mt-6 bg-gray-800 text-white font-medium rounded-lg hover:bg-gray-900 transition"
       >
         {isProcessing ? "Processing..." : "Pay Now"}
       </button>
@@ -201,7 +201,7 @@ const CheckoutForm: React.FC = () => {
 const CheckoutPage: React.FC = () => {
   return (
     <Elements stripe={stripePromise}>
-      <div className="bg-gray-50 min-h-screen flex items-center justify-center">
+      <div className="bg-gray-50 min-h-screen flex items-center justify-center pt-24 pb-10 px-4">
         <CheckoutForm />
       </div>
     </Elements>

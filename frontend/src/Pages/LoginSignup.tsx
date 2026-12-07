@@ -66,12 +66,12 @@ const LoginSignup: React.FC = () => {
 
     try {
       const { data } = await axios.post(
-        "/api/login",
+        "/api/user/login",
         { email: formData.email, password: formData.password },
         { headers: { "Content-Type": "application/json" } }
       );
 
-      localStorage.setItem("token", data.token);
+      localStorage.setItem("auth-token", data.token);
       console.log("Login successful", data);
       alert("Login successful!");
     } catch (error: any) {
@@ -88,16 +88,16 @@ const LoginSignup: React.FC = () => {
 
     try {
       const { data } = await axios.post(
-        "/api/signup",
+        "/api/user/signup",
         {
-          username: formData.username,
+          name: formData.username,
           email: formData.email,
           password: formData.password,
         },
         { headers: { "Content-Type": "application/json" } }
       );
 
-      localStorage.setItem("token", data.token);
+
       console.log("Signup successful", data);
       alert("Signup successful!");
 
@@ -137,7 +137,7 @@ const LoginSignup: React.FC = () => {
                 placeholder="Username"
                 className={`w-full px-4 py-3 border ${
                   errors.username ? "border-red-500" : "border-gray-300"
-                } rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none`}
+                } rounded-md focus:ring-2 focus:ring-gray-500 focus:outline-none`}
               />
               {errors.username && (
                 <p className="text-red-500 text-sm mt-1">{errors.username}</p>
@@ -153,7 +153,7 @@ const LoginSignup: React.FC = () => {
               placeholder="Email Address"
               className={`w-full px-4 py-3 border ${
                 errors.email ? "border-red-500" : "border-gray-300"
-              } rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none`}
+              } rounded-md focus:ring-2 focus:ring-gray-500 focus:outline-none`}
             />
             {errors.email && (
               <p className="text-red-500 text-sm mt-1">{errors.email}</p>
@@ -168,7 +168,7 @@ const LoginSignup: React.FC = () => {
               placeholder="Password"
               className={`w-full px-4 py-3 border ${
                 errors.password ? "border-red-500" : "border-gray-300"
-              } rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none`}
+              } rounded-md focus:ring-2 focus:ring-gray-500 focus:outline-none`}
             />
             {errors.password && (
               <p className="text-red-500 text-sm mt-1">{errors.password}</p>
@@ -192,14 +192,14 @@ const LoginSignup: React.FC = () => {
               I agree to the{" "}
               <span
                 onClick={() => setShowTermsOfService(true)}
-                className="text-orange-900 hover:underline cursor-pointer"
+                className="text-gray-700 hover:underline cursor-pointer"
               >
                 Terms of Service
               </span>{" "}
               and{" "}
               <span
                 onClick={() => setShowPrivacyPolicy(true)}
-                className="text-orange-900 hover:underline cursor-pointer"
+                className="text-gray-700 hover:underline cursor-pointer"
               >
                 Privacy Policy
               </span>
@@ -226,7 +226,7 @@ const LoginSignup: React.FC = () => {
             : "Already have an account?"}{" "}
           <span
             onClick={() => setState(state === "Login" ? "Sign Up" : "Login")}
-            className="text-blue-500 font-medium cursor-pointer hover:underline"
+            className="text-gray-700 font-medium cursor-pointer hover:underline"
           >
             {state === "Login" ? "Sign up" : "Log in"}
           </span>
@@ -236,7 +236,7 @@ const LoginSignup: React.FC = () => {
         {state === "Login" && (
           <p
             onClick={() => setShowForgetPassword(true)}
-            className="text-sm text-blue-500 mt-2 text-center cursor-pointer hover:underline"
+            className="text-sm text-gray-700 mt-2 text-center cursor-pointer hover:underline"
           >
             Forgot Password?
           </p>
