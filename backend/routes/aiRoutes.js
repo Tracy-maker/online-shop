@@ -3,7 +3,7 @@ const adminAuth = require('../middleware/adminAuth');
 const Product = require('../models/productModel');
 const Order = require('../models/orderModel');
 const { AgentError, validateMessages, runAgent, completion } = require('../ai/agent');
-const { search, sales, stock, makeHandlers } = require('../ai/tools');
+const { search, sales, compareSales, stock, makeHandlers } = require('../ai/tools');
 const router = express.Router();
 const handlers = makeHandlers(Product, Order);
 // Local MVP limits. Use a distributed limiter and authentication for a public deployment.
@@ -28,7 +28,7 @@ router.post('/shop', limiter(6), safe(async req => {
   if (process.env.AI_SHOP_ENABLED !== 'true') throw new AgentError('Shopping assistant is disabled. Enable AI_SHOP_ENABLED in backend/.env for local testing.', 503);
   return runAgent({ system: `${shared} You are Rimberio shopping assistant. Ask clarifying questions if needed. Always use search_products before giving specific catalog recommendations. Use only returned products and recorded sizes. If no matches, say so or search again with relaxed filters clearly disclosed. Do not claim a policy, delivery date, order status, currency or discount unless verified; these are unavailable. Product links are rendered by the app.`, history: validateMessages(req.body.messages), tools: [search], handlers: { search_products: handlers.search_products } });
 }));
-router.post('/business', adminAuth, limiter(8), safe(async req => runAgent({ system: `${shared} You are the Rimberio admin business analyst. Use sales_summary for order/sales questions and inventory_summary for inventory questions. Report the period, exact figures, assumptions and data limitations. If records are empty, say that. Do not fabricate traffic, conversion, profits, refunds or forecasts. Offer practical suggestions but do not claim you executed them.`, history: validateMessages(req.body.messages), tools: [sales, stock], handlers: { sales_summary: handlers.sales_summary, inventory_summary: handlers.inventory_summary } })));
+router.post('/business', adminAuth, limiter(8), safe(async req => runAgent({ system: `${shared} You are the Rimberio admin business analyst. Use sales_summary for order/sales questions, compare_sales_periods for period comparisons, and inventory_summary for inventory questions. Report the period, exact figures, assumptions and data limitations. If records are empty, say that. Do not fabricate traffic, conversion, profits, refunds or forecasts. Offer practical suggestions but do not claim you executed them.`, history: validateMessages(req.body.messages), tools: [sales, compareSales, stock], handlers: { sales_summary: handlers.sales_summary, compare_sales_periods: handlers.compare_sales_periods, inventory_summary: handlers.inventory_summary } })));
 router.post('/product-draft', adminAuth, limiter(8), safe(async req => {
   const { name, category, subcategory, color, facts } = req.body || {};
   const fields = { name, category, subcategory, color, facts };
