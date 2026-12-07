@@ -9,6 +9,7 @@ const search = schemaTool('search_products', 'Search real public catalog. Provid
   maxPrice: { type: ['number','null'] }, size: { type: ['string','null'] }, keyword: { type: ['string','null'] },
 });
 const sales = schemaTool('sales_summary', 'Read paid order totals for the last N rolling days. No personal data. Amount includes whatever is recorded in order amount; currency is not stored.', { days: { type: 'integer' } });
+const compareSales = schemaTool('compare_sales_periods', 'Compare recorded paid order amounts and counts across two equal consecutive rolling periods. Does not measure profit, conversion or refunds.', { days: { type: 'integer' } });
 const stock = schemaTool('inventory_summary', 'Read inventory totals and up to 15 products with stock at or below threshold. Uses recorded quantities across all sizes.', { threshold: { type: 'integer' } });
 function integer(value, min, max) { if (!Number.isInteger(value) || value < min || value > max) throw new AgentError(`Expected integer ${min}–${max}.`, 400); return value; }
 function buildFilter(args) {
@@ -40,6 +41,16 @@ function makeHandlers(Product, Order) {
       const paidOrders = data?.paidOrders || 0, paidAmount = data?.paidAmount || 0;
       return { from: new Date(start).toISOString(), to: new Date(end).toISOString(), orders: data?.orders || 0, paidOrders, paidAmount, averagePaidOrder: paidOrders ? Math.round(paidAmount / paidOrders * 100) / 100 : null, note: 'Paid flag and recorded order amount only; refunds, delivery charges, taxes and currency cannot be separately verified. No conversion rate or traffic data.' };
     },
+    compare_sales_periods: async args => {
+      const days=integer(args.days,1,180),end=Date.now(),mid=end-days*86400000,start=mid-days*86400000;
+      const rows=await Order.aggregate([
+        {$match:{date:{$gte:start,$lt:end},payment:true}},
+        {$group:{_id:{$cond:[{$gte:['$date',mid]},'current','previous']},paidOrders:{$sum:1},paidAmount:{$sum:'$amount'}}}
+      ]).option({maxTimeMS:5000});
+      const period=(key,from,to)=>{const row=rows.find(r=>r._id===key);return {from:new Date(from).toISOString(),toExclusive:new Date(to).toISOString(),paidOrders:row?.paidOrders||0,paidAmount:row?.paidAmount||0};};
+      const current=period('current',mid,end),previous=period('previous',start,mid);
+      return {days,current,previous,changePercent:previous.paidAmount>0?Math.round((current.paidAmount-previous.paidAmount)/previous.paidAmount*10000)/100:null,note:'Recorded paid order amounts only; currency, refunds, taxes, costs and traffic are not verified. Percentage is unavailable when the previous amount is zero.'};
+    },
     inventory_summary: async args => {
       const threshold = integer(args.threshold, 0, 10000);
       const [result] = await Product.aggregate([{ $project: { name: 1, price: 1, totalStock: { $sum: { $map: { input: { $objectToArray: { $ifNull: ['$sizes', {}] } }, as: 'size', in: '$$size.v' } } } } }, { $facet: { totals: [{ $group: { _id: null, productCount: { $sum: 1 }, totalUnits: { $sum: '$totalStock' }, lowStockCount: { $sum: { $cond: [{ $lte: ['$totalStock', threshold] }, 1, 0] } } } }], lowStock: [{ $match: { totalStock: { $lte: threshold } } }, { $sort: { totalStock: 1, _id: 1 } }, { $limit: 15 }] } }]).option({ maxTimeMS: 5000 });
@@ -47,4 +58,4 @@ function makeHandlers(Product, Order) {
     },
   };
 }
-module.exports = { search, sales, stock, buildFilter, productCard, makeHandlers };
+module.exports = { search, sales, compareSales, stock, buildFilter, productCard, makeHandlers };
