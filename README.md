@@ -276,3 +276,7 @@ Generated from the tracked active tree on `feature/rimberio-upgrade`; possible s
 - [`yarn.lock`](yarn.lock)
 
 </details>
+
+## AI Business Analyst: period comparison
+
+The authenticated business assistant now exposes `compare_sales_periods` alongside existing sales and stock tools. Two equal rolling windows use a single database aggregation and return paid order counts and amounts. Percentage change is unavailable if the previous amount is zero. The tool does not infer profit, traffic, refunds or currency. See `backend/ai/tools.js`, `backend/routes/aiRoutes.js` and `tests/unit/ai.test.cjs`.
