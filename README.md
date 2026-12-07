@@ -1,16 +1,16 @@
 # Online Shop
 
-An e-commerce project that explores how a customer-facing shop, an administration interface and a backend work together. The project covers product browsing, account flows, shopping carts and product administration.
+A full-stack e-commerce project that connects the customer shopping experience with product administration and backend business operations.
 
-## How it works
+## Architecture
 
-The storefront and admin interface are separate React applications. Both communicate with an Express backend. The backend organises requests into routes and controllers and uses Mongoose models to work with MongoDB. Image storage and email integrations are handled through separate service configuration.
+The storefront and administration workspace are separate React applications. Both communicate with an Express REST API. Routes and controllers manage business operations, Mongoose models represent persistent data, and dedicated integrations handle images and email.
 
 ```mermaid
 flowchart TD
     C[Customer] --> F[React storefront]
-    A[Administrator] --> U[React admin]
-    F --> E[Express API]
+    A[Administrator] --> U[React administration]
+    F --> E[Express REST API]
     U --> E
     E --> R[Routes and controllers]
     R --> M[Mongoose models]
@@ -18,26 +18,34 @@ flowchart TD
     R --> S[Image and email services]
 ```
 
+## Main features
+
+- Product browsing, category filters and shopping cart.
+- Account registration and authentication flows.
+- Product administration and order management interfaces.
+- Backend services for customer, product and order data.
+
 ## Project structure
 
-| Folder | What it does |
+| Directory | Responsibility |
 | --- | --- |
-| `frontend/` | Customer storefront, product pages and cart |
-| `admin/` | Product management and administration screens |
-| `backend/routes/` and `backend/controllers/` | API endpoints and business operations |
-| `backend/models/` | Product, user and order data models |
-| `backend/config/` and `backend/middleware/` | Service configuration, authentication and uploads |
+| `frontend/` | Customer storefront and shopping experience |
+| `admin/` | Product and order administration |
+| `backend/routes/`, `backend/controllers/` | API endpoints and business logic |
+| `backend/models/` | MongoDB data models |
+| `backend/config/`, `backend/middleware/` | Service configuration, authentication and uploads |
 
-**Built with:** React, TypeScript, Vite, Node.js, Express and MongoDB.
+**Technology:** React, TypeScript, Vite, Node.js, Express and MongoDB.
 
-## Run locally
+## Getting started
 
-Use Node.js 22 and Yarn Classic. Configure the backend database and service credentials privately before starting.
+Use Node.js 22 and Yarn Classic. Configure database and service credentials privately.
 
 ```bash
 yarn install
 yarn dev
-yarn build
 ```
 
-This is a development project. Live payment processing and complete order fulfilment are not yet verified.
+Use `yarn build` to build both interfaces.
+
+This is a development project; live payments and end-to-end fulfilment have not been verified. The experimental chat interface is not a production AI integration.
