@@ -47,3 +47,5 @@ test('no API key returns a clear configuration error without network access',asy
   try { await assert.rejects(completion([],[],AbortSignal.timeout(1000)), e=>e.status===503); }
   finally { if(saved!==undefined) process.env.OPENAI_API_KEY=saved; }
 });
+
+test('period comparison handles equal date windows and empty previous baseline',async()=>{const Model={aggregate:stages=>({option:async()=>{assert.equal(stages[0].$match.payment,true);return [{_id:'current',paidOrders:2,paidAmount:150},{_id:'previous',paidOrders:1,paidAmount:100}];}})};const h=makeHandlers(Model,Model);const r=await h.compare_sales_periods({days:7});assert.equal(r.changePercent,50);assert.equal(r.previous.toExclusive,r.current.from);assert.equal(r.current.paidOrders,2);await assert.rejects(h.compare_sales_periods({days:0}));const empty={aggregate:()=>({option:async()=>[]})};assert.equal((await makeHandlers(empty,empty).compare_sales_periods({days:7})).changePercent,null);});
