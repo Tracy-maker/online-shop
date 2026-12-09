@@ -1,44 +1,9 @@
-import Navbar from "./Components/Navbar";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Shop from "./Pages/Shop";
-import ShopCategory from "./Pages/ShopCategory";
-import Product from "./Pages/Product";
-import Cart from "./Pages/Cart";
-import LoginSignup from "./Pages/LoginSignup";
-import Footer from "./Components/Footer";
-import About from "./Pages/About";
-import Contact from "./Pages/Contact";
-import CheckoutPage from "./Pages/Checkout";
-import AIChatWindow from "./Components/AIChatWindow";
-import ResetPassword from "./Pages/ResetPassword";
-
-function App() {
-  return (
-    <div>
-      <BrowserRouter>
-        <Navbar />
-        <Routes>
-          <Route path="/" element={<Shop />} />
-          <Route path="/men" element={<ShopCategory category="men" />} />
-          <Route path="/women" element={<ShopCategory category="women" />} />
-          <Route path="/kids" element={<ShopCategory category="kids" />} />
-          <Route path="/product" element={<Product />}>
-            <Route path=":productId" element={<Product />} />
-          </Route>
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/login" element={<LoginSignup />} />
-          <Route path="/signup" element={<LoginSignup />} />
-          <Route path="/resetPassword" element={<ResetPassword />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/checkout" element={<CheckoutPage />} />
-          <Route />
-        </Routes>
-        <AIChatWindow />
-        <Footer />
-      </BrowserRouter>
-    </div>
-  );
+import {useEffect,useState} from 'react';
+type Product={_id:string;name:string;description:string;category:string;priceCents:number;stock:number;imageUrl:string};
+type Catalogue={store:{name:string;slug:string;currency:string};products:Product[]};
+export default function App(){
+ const slug=new URLSearchParams(location.search).get('store')||'';
+ const [data,setData]=useState<Catalogue|null>(null),[error,setError]=useState('');
+ useEffect(()=>{if(!slug)return;const controller=new AbortController();fetch((import.meta.env.VITE_API_BASE||'')+'/api/storefront/'+encodeURIComponent(slug),{signal:controller.signal}).then(async res=>{const result=await res.json();if(!res.ok)throw new Error(result.error||'Store unavailable');setData(result)}).catch(e=>{if(e.name!=='AbortError')setError(e.message)});return()=>controller.abort()},[slug]);
+ return <main><header><strong>{data?.store.name||'Mini Shopify'}</strong><small>Storefront preview</small></header>{!slug?<section><h1>Find a published store</h1><form><label>Store URL slug <input name="store" required placeholder="fashion-store"/></label><button>Open</button></form></section>:error?<section><h1>Store unavailable</h1><p role="alert">{error}</p></section>:!data?<section><p>Loading catalogue…</p></section>:<section><h1>Shop {data.store.name}</h1><p>Browse the catalogue. Checkout is not yet enabled in this foundation release.</p><div className="products">{data.products.map(p=><article key={p._id}>{p.imageUrl?<img src={p.imageUrl} alt={p.name} loading="lazy"/>:<div className="placeholder">No image</div>}<h2>{p.name}</h2><small>{p.category}</small><p>{p.description}</p><strong>{new Intl.NumberFormat(undefined,{style:'currency',currency:data.store.currency}).format(p.priceCents/100)}</strong><p>{p.stock>0?'In stock':'Out of stock'}</p></article>)}</div>{!data.products.length&&<p>No active products yet.</p>}</section>}</main>;
 }
-
-export default App;

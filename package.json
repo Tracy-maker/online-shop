@@ -1,20 +1,19 @@
 {
-  "name": "e-shopping",
+  "name": "mini-shopify",
   "private": true,
-  "version": "1.0.0",
+  "version": "0.1.0",
   "workspaces": [
     "admin",
     "frontend",
     "backend"
   ],
   "scripts": {
-    "dev:admin": "cd admin && yarn dev",
-    "dev:frontend": "cd frontend && yarn dev",
-    "dev:backend": "cd backend && yarn dev",
-    "dev": "yarn concurrently \"yarn dev:admin\" \"yarn dev:frontend\" \"yarn dev:backend\"",
-    "build:admin": "cd admin && yarn build",
-    "build:frontend": "cd frontend && yarn build",
-    "build": "yarn build:admin && yarn build:frontend"
+    "dev:admin": "yarn workspace admin dev",
+    "dev:frontend": "yarn workspace frontend dev",
+    "dev:backend": "yarn workspace backend dev",
+    "dev": "concurrently --kill-others-on-fail \"yarn dev:admin\" \"yarn dev:frontend\" \"yarn dev:backend\"",
+    "build": "yarn workspace admin build && yarn workspace frontend build",
+    "test": "yarn workspace backend test"
   },
   "devDependencies": {
     "@types/node": "^22.10.6",

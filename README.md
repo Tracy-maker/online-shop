@@ -1,51 +1,35 @@
-# Online Shop
+# Mini Shopify — commerce foundation
 
-A full-stack e-commerce project that connects the customer shopping experience with product administration and backend business operations.
+Independent development branch: `mini-shopify`. The original Online Shop remains on `main`. This is an educational, non-commercial prototype, not affiliated with Shopify.
 
 ## Architecture
 
-The storefront and administration workspace are separate React applications. Both communicate with an Express REST API. Routes and controllers manage business operations, Mongoose models represent persistent data, and dedicated integrations handle images and email.
+Two React + TypeScript / Vite applications share one Express / Node.js API and one dedicated MongoDB database. The existing workspace layout is reused; no paid services, payment provider, email vendor or AI key is required. A merchant owns multiple stores. Every management request checks store ownership on the server and scopes product queries to that store. SKU is unique per store. Public catalogues expose only published stores and active products.
 
-```mermaid
-flowchart TD
-    C[Customer] --> F[React storefront]
-    A[Administrator] --> U[React administration]
-    F --> E[Express REST API]
-    U --> E
-    E --> R[Routes and controllers]
-    R --> M[Mongoose models]
-    M --> DB[(MongoDB)]
-    R --> S[Image and email services]
+```text
+admin (merchant workspace) :5173 ─┐
+                                  ├─ REST API :4000 ─ MongoDB / mini_shopify
+frontend (storefront)      :5174 ─┘
 ```
 
-## Main features
+## Run locally (Node.js 22, Yarn Classic)
 
-- Product browsing, category filters and shopping cart.
-- Account registration and authentication flows.
-- Product administration and order management interfaces.
-- Backend services for customer, product and order data.
+1. Install dependencies: `yarn install`.
+2. Copy `backend/.env.example` to `backend/.env` and configure a dedicated MongoDB URI and fresh random JWT secret (32+ characters). The API explicitly selects database `mini_shopify`; it does not use the Online Shop environment variable names. Use a separate database user with access only to this database.
+3. Start all three workspaces with `yarn dev`.
+4. Open the merchant workspace at http://localhost:5173. Register a test merchant, create a store, add a product, publish the catalogue and open the storefront.
+5. Use `yarn test` for domain tests and `yarn build` for the frontend builds.
 
-## Project structure
+For a hosted demo, configure `VITE_API_BASE` and `VITE_STOREFRONT_URL` for the admin build, `VITE_API_BASE` for the storefront build, and the API origin allowlist. A hosted deployment is not configured in this phase.
 
-| Directory | Responsibility |
-| --- | --- |
-| `frontend/` | Customer storefront and shopping experience |
-| `admin/` | Product and order administration |
-| `backend/routes/`, `backend/controllers/` | API endpoints and business logic |
-| `backend/models/` | MongoDB data models |
-| `backend/config/`, `backend/middleware/` | Service configuration, authentication and uploads |
+## Phase 1 scope
 
-**Technology:** React, TypeScript, Vite, Node.js, Express and MongoDB.
+- Merchant registration and login, owner-only store switching and store creation.
+- Generic catalogue, per-store SKU, stock, price in integer cents, product editing and archiving.
+- Publish/unpublish and a public catalogue preview.
+- No live payments, no placeholder AI chat, no fake order records or mandatory third-party services.
+- Original fashion code is preserved in the original branch, not mixed into the new platform's runtime.
 
-## Getting started
+## Next phases
 
-Use Node.js 22 and Yarn Classic. Configure database and service credentials privately.
-
-```bash
-yarn install
-yarn dev
-```
-
-Use `yarn build` to build both interfaces.
-
-This is a development project; live payments and end-to-end fulfilment have not been verified. The experimental chat interface is not a production AI integration.
+Order and cart flow with server-side pricing, transactional inventory and simulated payment; customer history, discounts and shipping; analytics from actual orders; simple JSON theme editor; role-based staff access; then integration with the existing Fashion and Flower storefronts. Add rate limiting, email/account recovery, integration tests and deployment configuration before public use. Do not use real customer data or payments at this stage.
